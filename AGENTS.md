@@ -4,7 +4,7 @@ Contexto del proyecto para los agentes de IA. Léalo antes de cualquier cambio.
 
 ## Proyecto
 
-Plataforma web lúdica de cursos para niños. Curso: (complete). Mecánica: (complete).
+Plataforma web lúdica de cursos para niños. Curso: Ciencias. Mecánica: Racha diaria.
 Roles: docente y niño. El niño entra con código de clase y avatar, sin correo.
 
 ## Stack
@@ -44,3 +44,7 @@ Roles: docente y niño. El niño entra con código de clase y avatar, sin correo
 ## Lecciones aprendidas
 
 Cada vez que el agente se equivoque, escriba aquí la regla que evita repetir el error.
+
+- **Taller 8, E501 en los datos iniciales.** Antes de dar por terminado un cambio se ejecuta `ruff check .` además de `pytest`: el agente dejó en `app/datos_iniciales.py` dos líneas de más de 100 caracteres (enunciados y descripciones largos). Los textos largos se parten entre paréntesis y los comentarios largos se dividen en dos líneas.
+- **Taller 8, sesión de la base de datos.** Las dependencias de FastAPI se declaran con `Annotated[Session, Depends(obtener_sesion)]`, porque Ruff rechaza `Depends` como valor por defecto (B008).
+- **Taller 8, paquete del taller.** El paquete del taller se descomprime fuera del repositorio. Si queda dentro, `ruff check .` revisa sus archivos y falla (I001), y `git add .` los subiría. Si ya está dentro, se excluye en `.git/info/exclude` antes de cualquier commit.
