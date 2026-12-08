@@ -139,3 +139,40 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 ```
 
 **Resultado:** necesitó 1 intento. El plan creó app/esquemas.py, app/servicios/actividades.py y app/rutas/actividades.py, y modificó app/main.py y la tabla Contrato de API de specs/plan.md, sin tocar la carpeta tests. Antes de implementar, 11 de las 12 pruebas de test_actividades.py estaban en rojo (assert 404 == 200). Después pasaron las 19 pruebas del proyecto y Ruff respondió All checks passed!. En la revisión del diff se comprobó: las rutas solo llaman al servicio y responden 404; las consultas están en el servicio; las reglas están en los esquemas (min_length=5 para las preguntas, de 3 a 4 opciones y un validador para respuesta_correcta); PUT borra las preguntas anteriores; DELETE borra las preguntas antes que la actividad; los archivos de tests son idénticos a los del paquete y requirements.txt no cambió. En /docs, POST con la actividad «Seres vivos y objetos inertes» respondió 201 con el id de la actividad y de sus 5 preguntas. Con una respuesta correcta fuera de las opciones respondió 422. No hubo que corregir nada.
+
+## Contenido inicial
+
+**Objetivo:** cargar 3 actividades de 5 preguntas del curso.
+
+**Herramienta y modelo:** Claude Code en Visual Studio Code con el modelo Claude Opus 5.5.
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador backend y diseñador de contenidos educativos para niños de 6 a 10 años.
+
+## Objetivo
+Crear en app/datos_iniciales.py la función cargar_datos_iniciales(sesion), que carga el contenido inicial del curso Ciencias, y llamarla en el ciclo de vida de app/main.py después de crear_tablas().
+
+## Contexto
+Lee AGENTS.md, specs/encargo.md, specs/respuestas-cliente.md, app/modelos/__init__.py, app/main.py y tests/aceptacion/test_datos_iniciales.py.
+
+## Restricciones
+- Carga una clase con un código de 6 caracteres, 3 niños con alias de animales y avatares de la lista de specs/respuestas-cliente.md, y 3 actividades de 5 preguntas cada una, con su descripción.
+- Las preguntas siguen los temas y los ejemplos de specs/encargo.md, tienen 3 o 4 opciones y una sola respuesta correcta.
+- Solo carga los datos si la base de datos no tiene ninguna clase, para que al ejecutarla dos veces no se duplique nada.
+- Todos los datos son ficticios y los alias no son nombres de personas.
+- No modifiques ningún archivo de la carpeta tests.
+
+## Formato de salida
+Antes de escribir código, muestra los títulos de las 3 actividades y sus 15 preguntas con sus opciones y la respuesta correcta, y espera mi aprobación.
+
+## Ejemplo
+Actividad 1: «Seres vivos y objetos inertes». Pregunta: «¿Cuál de estos es un ser vivo?». Opciones: Piedra, Árbol, Silla, Pelota. Respuesta correcta: Árbol.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_datos_iniciales.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** el agente mostró las 3 actividades (Seres vivos y objetos inertes, Los cinco sentidos, El agua y sus estados) con sus 15 preguntas antes de escribir el código. En la revisión de las 15 preguntas no hubo que corregir ninguna. Se contrastaron con los Estándares del MEN (2004), con USGS (estados del agua y evaporación), con MedlinePlus (órganos de los sentidos) y con LibreTexts (de renacuajo a rana); la tabla de revisión está en el documento de evidencias. Antes de implementar, pytest se detenía con ModuleNotFoundError: No module named 'app.datos_iniciales'. En el primer intento las 21 pruebas pasaron, pero Ruff encontró 2 errores E501 (líneas de más de 100 caracteres) en app/datos_iniciales.py. En el segundo intento se partieron esas líneas: 21 pruebas en verde y All checks passed!. Con plataforma.db borrada, /api/actividades mostró 3 actividades de 5 preguntas, y después de reiniciar el servidor siguió mostrando 3, no 6. La lección del E501 quedó en AGENTS.md.
