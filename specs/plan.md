@@ -62,6 +62,11 @@ erDiagram
 | Método | Ruta | Descripción | Respuesta |
 | --- | --- | --- | --- |
 | GET | /salud | Estado del servicio | 200 |
+| GET | /api/actividades | Lista las actividades ordenadas por orden, con sus preguntas | 200 |
+| POST | /api/actividades | Crea una actividad con al menos 5 preguntas de 3 o 4 opciones | 201, o 422 si los datos no cumplen el contrato |
+| GET | /api/actividades/{id} | Consulta una actividad con sus preguntas | 200, o 404 |
+| PUT | /api/actividades/{id} | Reemplaza título, descripción, orden y preguntas | 200, 404 o 422 |
+| DELETE | /api/actividades/{id} | Elimina la actividad y sus preguntas | 204, o 404 |
 
 ## Decisiones
 

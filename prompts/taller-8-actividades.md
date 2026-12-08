@@ -94,3 +94,48 @@ python -m pytest -v pasa todas las pruebas existentes, ruff check . no reporta e
 ```
 
 **Resultado:** el plan nombró solo app/modelos/__init__.py, app/db.py, app/main.py y specs/plan.md, sin archivos de tests ni requirements.txt. El código pasó al primer intento: 7 pruebas en verde, Ruff sin errores e import de app.main sin errores. En la revisión del diff se comprobó que las cinco clases tienen table=True, que opciones usa Field(sa_column=Column(JSON)), que app/db.py importa app.modelos antes de crear las tablas y que app/main.py conserva los routers y /static. Con echo=True aparecieron las 5 sentencias CREATE TABLE; la de pregunta coincide con la clase Pregunta (PRIMARY KEY (id), FOREIGN KEY(actividad_id) REFERENCES actividad (id) y opciones JSON). Después se quitó echo=True. No hubo que corregir nada.
+
+## API de actividades
+
+**Objetivo:** implementar el CRUD de actividades hasta que pasen las pruebas de aceptación.
+
+**Herramienta y modelo:** Claude Code en Visual Studio Code con el modelo Claude Opus 5.5.
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador backend con experiencia en FastAPI y SQLModel.
+
+## Objetivo
+Implementar la API de actividades de la historia H1: crear, listar, consultar, actualizar y eliminar actividades con sus preguntas, según el contrato.
+
+## Contexto
+Lee AGENTS.md, la historia H1 de specs/spec.md, app/modelos/__init__.py, app/db.py, tests/aceptacion/conftest.py y tests/aceptacion/test_actividades.py. Las pruebas son el contrato: si el código y la prueba no coinciden, se corrige el código.
+Contrato de la API:
+- GET /api/actividades: 200 con la lista de actividades ordenadas por orden, cada una con sus preguntas.
+- POST /api/actividades: 201 con la actividad creada, su id y el id de cada pregunta.
+- GET /api/actividades/{id}: 200, o 404 si no existe.
+- PUT /api/actividades/{id}: 200 y reemplaza titulo, descripcion, orden y preguntas, o 404 si no existe.
+- DELETE /api/actividades/{id}: 204 y elimina también sus preguntas, o 404 si no existe.
+- Responde 422 si el titulo está vacío, si hay menos de 5 preguntas, si una pregunta tiene menos de 3 o más de 4 opciones, o si la respuesta correcta no está entre las opciones.
+
+## Restricciones
+- La lógica va en app/servicios/actividades.py y las rutas en app/rutas/actividades.py, sin lógica de negocio. El router se registra en app/main.py.
+- Las validaciones se declaran en esquemas de Pydantic para que FastAPI responda 422.
+- El router usa tags=["Actividades"], para que /docs agrupe las operaciones en la sección Actividades.
+- La sesión se recibe con Annotated[Session, Depends(obtener_sesion)], porque Ruff rechaza Depends como valor por defecto (regla B008).
+- No modifiques ningún archivo de la carpeta tests.
+- No agregues dependencias.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+POST /api/actividades con {"titulo": "Seres vivos y objetos inertes", "orden": 1, "preguntas": [{"enunciado": "¿Cuál de estos es un ser vivo?", "opciones": ["Piedra", "Árbol", "Silla", "Pelota"], "respuesta_correcta": "Árbol"}, y cuatro preguntas más]} responde 201 con la misma actividad, su id y el id de cada pregunta.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_actividades.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** necesitó 1 intento. El plan creó app/esquemas.py, app/servicios/actividades.py y app/rutas/actividades.py, y modificó app/main.py y la tabla Contrato de API de specs/plan.md, sin tocar la carpeta tests. Antes de implementar, 11 de las 12 pruebas de test_actividades.py estaban en rojo (assert 404 == 200). Después pasaron las 19 pruebas del proyecto y Ruff respondió All checks passed!. En la revisión del diff se comprobó: las rutas solo llaman al servicio y responden 404; las consultas están en el servicio; las reglas están en los esquemas (min_length=5 para las preguntas, de 3 a 4 opciones y un validador para respuesta_correcta); PUT borra las preguntas anteriores; DELETE borra las preguntas antes que la actividad; los archivos de tests son idénticos a los del paquete y requirements.txt no cambió. En /docs, POST con la actividad «Seres vivos y objetos inertes» respondió 201 con el id de la actividad y de sus 5 preguntas. Con una respuesta correcta fuera de las opciones respondió 422. No hubo que corregir nada.
