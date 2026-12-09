@@ -175,3 +175,42 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 ```
 
 **Resultado:** un intento. El agente mostró el plan con las rutas completas antes del código. Las 12 pruebas de test_docente.py y las 12 de la nueva test_actividades.py pasaron a la primera. Después de unificar la dependencia de la sesión en app/rutas/actividades.py, Ruff marcó I001 por dos imports separados del mismo módulo, y se unieron en una sola línea. Se buscó en app y en .env.example que ninguna contraseña quedara escrita: solo aparece os.getenv("DOCENTE_CONTRASENA").
+
+## Reporte de progreso
+
+**Objetivo:** implementar GET /api/reporte y la página /docente/reporte con los intentos, las actividades completadas y el tiempo de juego de cada niño, con filtro por alias.
+
+**Herramienta y modelo:** Claude Code en Visual Studio Code con el modelo Claude Opus 5.5 (en lugar de Copilot).
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador web con experiencia en FastAPI, SQLModel y Jinja2.
+
+## Objetivo
+Implementar el reporte de progreso para el docente: por cada niño, cuántos intentos hizo, cuántas actividades distintas completó y cuánto tiempo jugó, con un filtro por alias.
+
+## Contexto
+Lee AGENTS.md, specs/spec.md, specs/respuestas-cliente.md, app/modelos/__init__.py, app/rutas/dependencias.py, app/rutas/docente.py, app/rutas/paginas.py, app/templates/base.html, app/static/estilos.css, tests/aceptacion/conftest.py y tests/aceptacion/test_reporte.py. Las pruebas son el contrato: si el código y la prueba no coinciden, se corrige el código.
+Contrato:
+- GET /api/reporte: 200 con una fila por niño, ordenada por alias, con {"nino_id", "alias", "avatar", "intentos", "actividades_completadas", "tiempo_juego_segundos"}. actividades_completadas cuenta las actividades distintas en las que el niño tiene al menos un intento; tiempo_juego_segundos es la suma de duracion_segundos de sus intentos. Responde 401 sin docente en la sesión.
+- El parámetro opcional alias filtra los niños cuyo alias contiene ese texto, sin distinguir mayúsculas de minúsculas.
+- GET /docente/reporte: página con una tabla con el avatar, el alias, los intentos, las actividades completadas y el tiempo de juego en minutos con un decimal; un formulario de búsqueda por alias que usa el mismo filtro, y un botón Salir que envía POST /docente/salir, que cierra la sesión del docente y redirige con 303 a /docente/ingreso. Sin docente en la sesión, la página redirige con 303 a /docente/ingreso.
+
+## Restricciones
+- La consulta va en app/servicios/reporte.py; la ruta GET /api/reporte va en app/rutas/docente.py y recibe el docente con la dependencia docente_actual.
+- La página usa la plantilla app/templates/reporte.html, que extiende base.html y reutiliza las clases de estilos.css.
+- No modifiques ningún archivo de la carpeta tests ni requirements.txt.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+Si Delfín Curioso hizo 3 intentos, de 60, 40 y 50 segundos, en 2 actividades distintas, su fila incluye {"alias": "Delfín Curioso", "intentos": 3, "actividades_completadas": 2, "tiempo_juego_segundos": 150}, y la página muestra 2.5 minutos. GET /api/reporte?alias=jag devuelve solo la fila de Jaguar Valiente.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_reporte.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** un intento. El agente mostró el plan con las rutas completas antes del código. Las 5 pruebas de test_reporte.py pasaron a la primera, pero Ruff volvió a marcar I001 en app/rutas/paginas.py porque el import de reporte quedó antes del de mecanica. Es el mismo error de la actividad 1, así que se reforzó la lección en AGENTS.md. En el navegador, el botón Buscar ocupaba todo el ancho y se ajustó en estilos.css.

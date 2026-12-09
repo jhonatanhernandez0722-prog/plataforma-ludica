@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reporte de progreso | Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor contenedor-ancho">
+  <header class="encabezado">
+    <h1>Reporte de progreso</h1>
+    <p class="subtitulo">Avance de cada niño de la clase.</p>
+  </header>
+
+  <form class="buscador" method="get" action="/docente/reporte" role="search">
+    <label for="alias">Buscar por alias</label>
+    <input id="alias" name="alias" type="search" value="{{ alias }}" placeholder="Ej.: delfín">
+    <button class="boton boton-principal" type="submit">Buscar</button>
+    {% if alias %}<a class="boton" href="/docente/reporte">Ver todos</a>{% endif %}
+  </form>
+
+  <section class="tarjeta tabla-contenedor">
+    <table class="tabla-reporte">
+      <thead>
+        <tr>
+          <th scope="col">Avatar</th>
+          <th scope="col">Alias</th>
+          <th scope="col">Intentos</th>
+          <th scope="col">Actividades completadas</th>
+          <th scope="col">Tiempo de juego</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in filas %}
+        <tr>
+          <td><img src="/static/avatares/{{ fila.avatar }}.svg" alt="{{ fila.avatar }}" width="40" height="40"></td>
+          <td>{{ fila.alias }}</td>
+          <td>{{ fila.intentos }}</td>
+          <td>{{ fila.actividades_completadas }}</td>
+          <td>{{ "%.1f"|format(fila.tiempo_juego_segundos / 60) }} min</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">No hay niños con ese alias.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <form method="post" action="/docente/salir">
+    <button class="boton" type="submit">Salir</button>
+  </form>
+</main>
+{% endblock %}
