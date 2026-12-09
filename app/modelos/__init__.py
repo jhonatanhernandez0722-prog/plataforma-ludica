@@ -3,15 +3,12 @@
 Cada clase con table=True es una tabla. Los nombres no llevan tildes ni ñ.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime
 
-from sqlalchemy import JSON, Column
+from sqlalchemy import JSON, Column, DateTime
 from sqlmodel import Field, SQLModel
 
-
-def ahora_utc() -> datetime:
-    """Fecha y hora actual en UTC; la racha la convierte a la fecha de Colombia."""
-    return datetime.now(timezone.utc)
+from app.servicios.fechas import ahora_colombia
 
 
 class Clase(SQLModel, table=True):
@@ -49,4 +46,6 @@ class Intento(SQLModel, table=True):
     aciertos: int
     total: int
     duracion_segundos: int
-    fecha: datetime = Field(default_factory=ahora_utc)
+    # Hora de Colombia sin zona horaria. La columna se declara aparte porque SQLModel
+    # rechaza las fechas sin zona en una columna declarada de otra forma.
+    fecha: datetime = Field(default_factory=ahora_colombia, sa_column=Column(DateTime))
