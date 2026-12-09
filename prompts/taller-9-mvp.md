@@ -91,3 +91,40 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 ```
 
 **Resultado:** un intento. El agente mostró el plan con las rutas completas antes del código. Las 15 pruebas de test_juego.py pasaron a la primera y Ruff no reportó errores. En la prueba del navegador el botón Siguiente quedaba angosto y se le dio el ancho completo en estilos.css.
+
+## Regla de la mecánica
+
+**Objetivo:** implementar la Racha diaria en app/servicios/mecanica.py con los nombres de specs/contrato-mecanica.md, exponer GET /api/progreso y mostrar la racha en /juego y al terminar una actividad.
+
+**Herramienta y modelo:** Claude Code en Visual Studio Code con el modelo Claude Opus 5.5 (en lugar de Copilot).
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador backend con experiencia en FastAPI, SQLModel y reglas de juegos educativos.
+
+## Objetivo
+Implementar la regla de la mecánica del proyecto, descrita en specs/contrato-mecanica.md, y mostrar su estado al niño en las pantallas del juego.
+
+## Contexto
+Lee AGENTS.md, specs/respuestas-cliente.md, specs/contrato-mecanica.md, app/modelos/__init__.py, app/datos_iniciales.py, app/servicios/fechas.py, app/servicios/juego.py, app/rutas/juego.py, app/rutas/paginas.py, app/templates/juego.html, app/templates/jugar.html, app/static/juego.js, tests/aceptacion/conftest.py y el archivo tests/aceptacion/test_mecanica_*.py del proyecto. La prueba es el contrato: si el código y la prueba no coinciden, se corrige el código.
+
+## Restricciones
+- La regla va en un archivo nuevo app/servicios/mecanica.py, con los nombres exactos del contrato. Las funciones que calculan la regla no dependen de FastAPI.
+- app/servicios/mecanica.py define siempre al_registrar_intento(sesion, nino_id) y progreso(sesion, nino_id). POST /api/intentos llama a al_registrar_intento después de guardar el intento. GET /api/progreso, en app/rutas/juego.py, devuelve progreso para el niño de la sesión, o 401 sin sesión.
+- Si el contrato define modelos nuevos, se agregan en app/modelos/__init__.py. Si define endpoints adicionales, van en un router propio registrado en app/main.py.
+- Las pantallas se modifican como indica la sección Pantallas del contrato, sin cambiar las rutas de las páginas. Lo que el niño ve de la mecánica se obtiene de progreso o de los endpoints del contrato.
+- No modifiques ningún archivo de la carpeta tests, specs/contrato-mecanica.md ni requirements.txt.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+Con la mecánica Racha diaria, puntos_del_dia(3) devuelve 20, y si el niño jugó hace dos días, ayer y hoy, estado_racha devuelve {"racha_actual": 3, "racha_mas_larga": 3, "puntos": 45}; al terminar una actividad, la pantalla muestra la racha actualizada.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluida la prueba de la mecánica, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** un intento. El agente mostró el plan con las rutas completas antes del código. Las 14 pruebas de test_mecanica_racha.py pasaron a la primera y Ruff no reportó errores. Los valores 10, 5 y 25 quedaron una sola vez en constantes con nombre. No hubo que eliminar plataforma.db porque la racha no agrega modelos.

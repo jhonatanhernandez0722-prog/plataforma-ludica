@@ -10,6 +10,7 @@ from fastapi.templating import Jinja2Templates
 from app import proyecto
 from app.rutas.dependencias import SesionDep
 from app.servicios import juego as servicio_juego
+from app.servicios import mecanica
 from app.servicios import ninos as servicio_ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
@@ -98,7 +99,11 @@ def juego(request: Request, sesion: SesionDep):
     return plantillas.TemplateResponse(
         request,
         "juego.html",
-        {"nino": nino, "actividades": servicio_juego.actividades_en_orden(sesion)},
+        {
+            "nino": nino,
+            "actividades": servicio_juego.actividades_en_orden(sesion),
+            "racha": mecanica.progreso(sesion, nino.id),
+        },
     )
 
 

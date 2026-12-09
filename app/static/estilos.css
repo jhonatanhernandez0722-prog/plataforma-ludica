@@ -171,3 +171,25 @@ legend { margin-bottom: 8px; font-weight: 700; color: var(--morado); }
 .retroalimentacion.mal { color: #8a1f1f; background: #ffe3e3; }
 .resultado { margin: 0 0 16px; font-size: 1.25rem; font-weight: 700; }
 #siguiente { width: 100%; }
+
+/* Racha diaria */
+.racha {
+  margin: 0 0 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.racha div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #6b5f80;
+  background: #fff;
+  border: 3px solid var(--amarillo);
+  border-radius: 16px;
+}
+.racha-valor { font-size: 1.5rem; color: var(--texto); }
+#racha { margin-top: 16px; }
+form > .boton { width: 100%; }
