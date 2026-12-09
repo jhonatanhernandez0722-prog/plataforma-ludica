@@ -1,6 +1,6 @@
 [project]
 name = "plataforma-ludica"
-version = "0.1.0"
+version = "1.0.0"
 description = "Plataforma web lúdica de cursos para niños"
 requires-python = ">=3.11"
 dependencies = [
