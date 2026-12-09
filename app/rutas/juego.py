@@ -11,6 +11,7 @@ from app.esquemas import (
 )
 from app.rutas.dependencias import NinoActual, SesionDep
 from app.servicios import juego as servicio
+from app.servicios import mecanica
 
 router = APIRouter(prefix="/api", tags=["Juego"])
 
@@ -42,4 +43,11 @@ def registrar_intento(datos: IntentoEntrada, nino: NinoActual, sesion: SesionDep
     intento = servicio.registrar_intento(sesion, nino.id, datos)
     if intento is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="La actividad no existe.")
+    mecanica.al_registrar_intento(sesion, nino.id)
     return intento
+
+
+@router.get("/progreso")
+def progreso(nino: NinoActual, sesion: SesionDep) -> dict:
+    """Estado de la racha diaria del niño de la sesión."""
+    return mecanica.progreso(sesion, nino.id)

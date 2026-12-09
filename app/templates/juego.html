@@ -11,6 +11,13 @@
     <p class="subtitulo">Elige una actividad para jugar.</p>
   </header>
 
+  <section class="racha" aria-label="Tu racha diaria">
+    <div><span class="racha-valor">🔥 {{ racha.racha_actual }}</span><span>Racha actual</span></div>
+    <div><span class="racha-valor">🏆 {{ racha.racha_mas_larga }}</span><span>Racha más larga</span></div>
+    <div><span class="racha-valor">⭐ {{ racha.puntos }}</span><span>Puntos</span></div>
+  </section>
+  <p class="ayuda">Juega al menos una actividad cada día para que tu racha crezca.</p>
+
   <ol class="lista-actividades">
     {% for actividad in actividades %}
     <li>

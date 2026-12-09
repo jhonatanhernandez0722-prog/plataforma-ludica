@@ -7,6 +7,7 @@ const cajaPregunta = document.getElementById("pregunta");
 const cajaProgreso = document.getElementById("progreso");
 const cajaRetro = document.getElementById("retroalimentacion");
 const botonSiguiente = document.getElementById("siguiente");
+const cajaRacha = document.getElementById("racha");
 
 let preguntas = [];
 let indice = 0;
@@ -95,7 +96,29 @@ async function terminar() {
   volver.href = "/juego";
   volver.textContent = "Volver a mis actividades";
   cajaPregunta.appendChild(volver);
-  document.dispatchEvent(new CustomEvent("intento-registrado", { detail: intento }));
+  await mostrarRacha();
+}
+
+// Racha diaria: después de registrar el intento se pide el estado actualizado al servidor.
+async function mostrarRacha() {
+  const racha = await pedir("/api/progreso");
+  const datos = [
+    [`🔥 ${racha.racha_actual}`, racha.racha_actual === 1 ? "día de racha" : "días de racha"],
+    [`🏆 ${racha.racha_mas_larga}`, "Racha más larga"],
+    [`⭐ ${racha.puntos}`, "Puntos"],
+  ];
+  cajaRacha.innerHTML = "";
+  for (const [valor, etiqueta] of datos) {
+    const caja = document.createElement("div");
+    const numero = document.createElement("span");
+    numero.className = "racha-valor";
+    numero.textContent = valor;
+    const texto = document.createElement("span");
+    texto.textContent = etiqueta;
+    caja.append(numero, texto);
+    cajaRacha.appendChild(caja);
+  }
+  cajaRacha.hidden = false;
 }
 
 botonSiguiente.addEventListener("click", () => {
