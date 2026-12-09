@@ -4,6 +4,7 @@ Las reglas del contrato se declaran aquí; FastAPI las valida antes de ejecutar 
 y responde 422 cuando los datos no las cumplen.
 """
 
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
@@ -58,3 +59,50 @@ class NinoSalida(BaseModel):
     id: int
     alias: str
     avatar: str
+
+
+class PreguntaJuego(BaseModel):
+    """Pregunta tal como la ve el niño: sin la respuesta correcta."""
+
+    id: int
+    enunciado: str
+    opciones: list[str]
+
+
+class ActividadJuego(BaseModel):
+    id: int
+    titulo: str
+    descripcion: str
+    preguntas: list[PreguntaJuego]
+
+
+class RespuestaEntrada(BaseModel):
+    pregunta_id: int
+    respuesta: str
+
+
+class RevisionSalida(BaseModel):
+    correcta: bool
+    respuesta_correcta: str
+
+
+class IntentoEntrada(BaseModel):
+    actividad_id: int
+    aciertos: int = Field(ge=0)
+    total: int = Field(ge=1)
+    duracion_segundos: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def aciertos_no_superan_el_total(self) -> "IntentoEntrada":
+        if self.aciertos > self.total:
+            raise ValueError("Los aciertos no pueden ser más que el total de preguntas.")
+        return self
+
+
+class IntentoSalida(BaseModel):
+    id: int
+    actividad_id: int
+    aciertos: int
+    total: int
+    porcentaje: int
+    fecha: datetime

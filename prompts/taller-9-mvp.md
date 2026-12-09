@@ -46,3 +46,48 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 ```
 
 **Resultado:** un intento. Antes del código el agente mostró el plan con las rutas completas de los archivos. Las 10 pruebas de test_ingreso_nino.py pasaron a la primera; Ruff marcó I001 en app/main.py porque el import de starlette quedó antes del de sqlmodel, y se corrigió ordenando los imports solo en ese archivo. La lección quedó en AGENTS.md.
+
+## Pantalla de juego
+
+**Objetivo:** implementar la pantalla de juego: lista de actividades, una pregunta a la vez con retroalimentación inmediata que decide el servidor y registro del intento con la hora de Colombia.
+
+**Herramienta y modelo:** Claude Code en Visual Studio Code con el modelo Claude Opus 5.5 (en lugar de Copilot).
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador web con experiencia en FastAPI, SQLModel, Jinja2 y JavaScript.
+
+## Objetivo
+Implementar la pantalla de juego: el niño ve las actividades, responde las preguntas de una actividad, sabe de inmediato si acertó y, al terminar, se registra su intento.
+
+## Contexto
+Lee AGENTS.md, specs/spec.md, specs/respuestas-cliente.md, app/modelos/__init__.py, app/rutas/dependencias.py, app/rutas/paginas.py, app/servicios/actividades.py, app/templates/base.html, app/static/estilos.css, tests/aceptacion/conftest.py y tests/aceptacion/test_juego.py. Las pruebas son el contrato: si el código y la prueba no coinciden, se corrige el código.
+Contrato:
+- Todas las rutas de este contrato requieren un niño en la sesión: sin él, la API responde 401 y las páginas redirigen con 303 a /entrar.
+- GET /api/actividades/{id}/jugar: 200 con {"id", "titulo", "descripcion", "preguntas": [{"id", "enunciado", "opciones"}]}, sin la respuesta correcta en ninguna parte, o 404 si la actividad no existe.
+- POST /api/actividades/{id}/respuestas con {"pregunta_id", "respuesta"}: 200 con {"correcta", "respuesta_correcta"}, o 404 si la pregunta no pertenece a la actividad.
+- POST /api/intentos con {"actividad_id", "aciertos", "total", "duracion_segundos"}: guarda el intento del niño de la sesión y responde 201 con {"id", "actividad_id", "aciertos", "total", "porcentaje", "fecha"}. Responde 422 si aciertos es negativo o mayor que total, si total es menor que 1 o si duracion_segundos es negativa, y 404 si la actividad no existe.
+- GET /juego: página que saluda al niño por su alias, muestra su avatar, lista las actividades en orden con un enlace a /juego/{id} y tiene un botón Salir que envía POST /salir, que cierra la sesión y redirige con 303 a /entrar.
+- GET /juego/{id}: página de la actividad que carga app/static/juego.js. El script pide las preguntas a /jugar, muestra una pregunta a la vez con un botón por opción, envía cada respuesta a /respuestas, muestra «¡Muy bien!» o la respuesta correcta y, al terminar, envía el intento con la duración en segundos y muestra los aciertos.
+
+## Restricciones
+- La revisión de cada respuesta la hace el servidor: juego.js nunca recibe la respuesta correcta antes de que el niño responda.
+- La lógica va en app/servicios/juego.py y las rutas de la API en app/rutas/juego.py, con tags=["Juego"] y el niño recibido con la dependencia nino_actual.
+- La fecha del intento se guarda en hora de Colombia, sin zona horaria, con una función ahora_colombia() de un archivo nuevo app/servicios/fechas.py que usa timezone(timedelta(hours=-5)). En el modelo Intento, el campo fecha se declara con sa_column=Column(DateTime), porque las versiones recientes de SQLModel rechazan las fechas sin zona horaria en una columna declarada de otra forma.
+- Las validaciones del intento se declaran en un esquema de Pydantic, para que FastAPI responda 422.
+- Las plantillas de las páginas se llaman app/templates/juego.html y app/templates/jugar.html.
+- No modifiques ningún archivo de la carpeta tests ni requirements.txt.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+Si la pregunta 2, «¿Cuál de estos es un objeto inerte, es decir, que no tiene vida?», tiene la respuesta correcta Lápiz, POST /api/actividades/1/respuestas con {"pregunta_id": 2, "respuesta": "Perro"} responde {"correcta": false, "respuesta_correcta": "Lápiz"}.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_juego.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** un intento. El agente mostró el plan con las rutas completas antes del código. Las 15 pruebas de test_juego.py pasaron a la primera y Ruff no reportó errores. En la prueba del navegador el botón Siguiente quedaba angosto y se le dio el ancho completo en estilos.css.
