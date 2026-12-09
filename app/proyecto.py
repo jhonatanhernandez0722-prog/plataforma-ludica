@@ -10,6 +10,6 @@ MECANICA = "Racha diaria"
 
 # Dirección pública de la aplicación desplegada.
 # Ejemplo: "https://plataforma-ludica-abcd.onrender.com"
-URL_PUBLICA = "https://plantilla-plataforma-ludica.vercel.app"
+URL_PUBLICA = "https://plataforma-ludica-d0vs.onrender.com"
 
-VERSION = "0.1.0"
+VERSION = "1.0.0"

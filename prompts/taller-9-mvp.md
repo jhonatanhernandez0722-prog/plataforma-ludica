@@ -214,3 +214,37 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 ```
 
 **Resultado:** un intento. El agente mostró el plan con las rutas completas antes del código. Las 5 pruebas de test_reporte.py pasaron a la primera, pero Ruff volvió a marcar I001 en app/rutas/paginas.py porque el import de reporte quedó antes del de mecanica. Es el mismo error de la actividad 1, así que se reforzó la lección en AGENTS.md. En el navegador, el botón Buscar ocupaba todo el ancho y se ajustó en estilos.css.
+
+## Versión 1.0
+
+**Objetivo:** reescribir README.md para la versión 1.0, con las ocho secciones que pide la guía.
+
+**Herramienta y modelo:** Claude Code en Visual Studio Code con el modelo Claude Opus 5.5 (en lugar de Copilot).
+
+**Prompt:**
+
+```
+## Rol
+Actúa como redactor técnico con experiencia en la documentación de proyectos de software.
+
+## Objetivo
+Reescribir README.md para la versión 1.0 de la plataforma lúdica, de modo que otra persona pueda entender el producto, ejecutarlo en su equipo y publicarlo.
+
+## Contexto
+Lee AGENTS.md, STATE.md, specs/spec.md, specs/respuestas-cliente.md, specs/contrato-mecanica.md, app/proyecto.py, requirements.txt, .env.example, render.yaml y .github/workflows.
+
+## Restricciones
+- El README tiene estas secciones, en este orden: Descripción, con el curso, la mecánica y a quién sirve; Funcionalidades, con una línea por historia de specs/spec.md; Requisitos; Ejecución local, con la creación del entorno virtual, la instalación de dependencias, la definición de SECRET_KEY y DOCENTE_CONTRASENA en PowerShell y el inicio del servidor; Pruebas, con pytest y Ruff; Despliegue, con Render, la variable DOCENTE_CONTRASENA y el CI; Dirección pública, tomada de URL_PUBLICA en app/proyecto.py; Limitaciones conocidas.
+- En Limitaciones conocidas se explica que en Render la base de datos es SQLite en un disco temporal; que en el plan gratuito ese disco se borra con cada despliegue y al reactivar el servicio después de una suspensión por inactividad; que con él se pierden los intentos, y que el contenido inicial y el docente se crean de nuevo al iniciar. También se explica que GET /api/actividades es público y muestra las respuestas correctas, y que los aciertos de cada intento los envía el navegador.
+- Cada comando va en un bloque de código y se puede copiar tal como está. Donde se necesite una contraseña o una clave, se escribe un valor de ejemplo entre corchetes, por ejemplo [contraseña del docente].
+- Lenguaje académico, neutro e impersonal, sin expresiones coloquiales.
+- Solo modifica README.md.
+
+## Formato de salida
+Antes de escribir, muestra el índice de secciones con una línea sobre el contenido de cada una y espera mi aprobación.
+
+## Criterio de éxito
+README.md tiene las ocho secciones, no contiene contraseñas ni claves reales, y python -m pytest -v y ruff check . siguen sin errores.
+```
+
+**Resultado:** un intento. El agente mostró primero el índice de las ocho secciones y después escribió solo README.md. Se revisó que no tuviera contraseñas ni claves: los valores aparecen entre corchetes. Aparte del prompt, se cambiaron a mano VERSION a 1.0.0 y URL_PUBLICA a la dirección de Render en app/proyecto.py, y se actualizaron STATE.md y las lecciones de AGENTS.md.
