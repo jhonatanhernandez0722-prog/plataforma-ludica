@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block titulo %}Elige tu avatar | Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="encabezado">
+    <h1>Clase {{ codigo }}</h1>
+    <p class="subtitulo">Busca tu nombre y elige tu avatar.</p>
+  </header>
+
+  <form class="tarjeta formulario" method="post" action="/entrar/{{ codigo }}">
+    <fieldset>
+      <legend>¿Quién eres?</legend>
+      <div class="opciones-alias">
+        {% for nino in ninos %}
+        <label class="opcion">
+          <input type="radio" name="nino_id" value="{{ nino.id }}" required>
+          <span>{{ nino.alias }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Elige tu avatar</legend>
+      <div class="avatares">
+        {% for avatar in avatares %}
+        <label class="avatar">
+          <input type="radio" name="avatar" value="{{ avatar }}" required>
+          <img src="/static/avatares/{{ avatar }}.svg" alt="{{ avatar }}" width="72" height="72">
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <button class="boton boton-principal" type="submit">¡A jugar!</button>
+  </form>
+</main>
+{% endblock %}

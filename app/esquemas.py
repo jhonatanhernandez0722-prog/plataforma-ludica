@@ -4,7 +4,7 @@ Las reglas del contrato se declaran aquí; FastAPI las valida antes de ejecutar 
 y responde 422 cuando los datos no las cumplen.
 """
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
@@ -43,3 +43,18 @@ class ActividadSalida(BaseModel):
     descripcion: str
     orden: int
     preguntas: list[PreguntaSalida]
+
+
+Avatar = Literal["colibri", "tortuga", "delfin", "jaguar", "buho", "rana"]
+
+
+class IngresoEntrada(BaseModel):
+    codigo: TextoNoVacio
+    nino_id: int
+    avatar: Avatar
+
+
+class NinoSalida(BaseModel):
+    id: int
+    alias: str
+    avatar: str

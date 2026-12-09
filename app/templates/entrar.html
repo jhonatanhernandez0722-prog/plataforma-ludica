@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titulo %}Entrar | Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="encabezado">
+    <div class="logo" aria-hidden="true">★</div>
+    <h1>¡Hola, explorador!</h1>
+    <p class="subtitulo">Escribe el código que te dio tu profe.</p>
+  </header>
+
+  {% if aviso %}
+  <p class="aviso" role="alert">{{ aviso }}</p>
+  {% endif %}
+
+  <form class="tarjeta formulario" method="post" action="/entrar">
+    <label for="codigo">Código de la clase</label>
+    <input id="codigo" name="codigo" type="text" maxlength="6" autocomplete="off"
+           autocapitalize="characters" required>
+    <button class="boton boton-principal" type="submit">Continuar</button>
+  </form>
+</main>
+{% endblock %}
