@@ -193,3 +193,22 @@ legend { margin-bottom: 8px; font-weight: 700; color: var(--morado); }
 .racha-valor { font-size: 1.5rem; color: var(--texto); }
 #racha { margin-top: 16px; }
 form > .boton { width: 100%; }
+
+/* Reporte del docente */
+.contenedor-ancho { max-width: 860px; }
+.buscador { margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.buscador label { font-weight: 700; color: var(--morado); }
+.buscador input {
+  flex: 1 1 200px;
+  padding: 10px 14px;
+  font: inherit;
+  border: 3px solid var(--texto);
+  border-radius: 14px;
+}
+.buscador .boton { padding: 10px 18px; }
+.tabla-contenedor { margin-bottom: 16px; padding: 8px; overflow-x: auto; }
+.tabla-reporte { width: 100%; border-collapse: collapse; text-align: left; }
+.tabla-reporte th { padding: 10px; font-size: 0.9rem; color: var(--morado); border-bottom: 3px solid var(--turquesa); }
+.tabla-reporte td { padding: 8px 10px; border-bottom: 1px solid #e3dcef; }
+.tabla-reporte td img { display: block; }
+.buscador > .boton { width: auto; }
