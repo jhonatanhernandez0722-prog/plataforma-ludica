@@ -106,3 +106,12 @@ class IntentoSalida(BaseModel):
     total: int
     porcentaje: int
     fecha: datetime
+
+
+class IngresoDocenteEntrada(BaseModel):
+    usuario: str
+    contrasena: str
+
+
+class DocenteSalida(BaseModel):
+    usuario: str

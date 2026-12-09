@@ -6,9 +6,14 @@ Los temas siguen los Estándares Básicos de Competencias en Ciencias Naturales 
 tercero (MEN, 2004); ver specs/encargo.md. Todos los datos son ficticios.
 """
 
+import os
+
 from sqlmodel import Session, select
 
 from app.modelos import Actividad, Clase, Nino, Pregunta
+from app.servicios.docentes import crear_docente, hay_docentes
+
+USUARIO_DOCENTE = "docente"
 
 CLASE = {"nombre": "Exploradores de Ciencias", "codigo": "CIEN01"}
 
@@ -142,3 +147,14 @@ def cargar_datos_iniciales(sesion: Session) -> None:
                 )
             )
     sesion.commit()
+
+
+def crear_docente_inicial(sesion: Session) -> None:
+    """Crea el usuario docente con DOCENTE_CONTRASENA si la variable existe y no hay docentes.
+
+    La contraseña se lee de la variable de entorno y solo se guarda su hash.
+    """
+    contrasena = os.getenv("DOCENTE_CONTRASENA")
+    if not contrasena or hay_docentes(sesion):
+        return
+    crear_docente(sesion, USUARIO_DOCENTE, contrasena)

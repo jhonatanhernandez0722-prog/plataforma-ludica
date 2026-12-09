@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titulo %}Ingreso del docente | Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="encabezado">
+    <h1>Ingreso del docente</h1>
+    <p class="subtitulo">Escribe tu usuario y tu contraseña.</p>
+  </header>
+
+  {% if aviso %}
+  <p class="aviso" role="alert">{{ aviso }}</p>
+  {% endif %}
+
+  <form class="tarjeta formulario" method="post" action="/docente/ingreso">
+    <label for="usuario">Usuario</label>
+    <input id="usuario" name="usuario" type="text" autocomplete="username" required>
+    <label for="contrasena">Contraseña</label>
+    <input id="contrasena" name="contrasena" type="password" autocomplete="current-password" required>
+    <button class="boton boton-principal" type="submit">Entrar</button>
+  </form>
+</main>
+{% endblock %}
