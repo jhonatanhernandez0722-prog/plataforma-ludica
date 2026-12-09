@@ -11,19 +11,20 @@ from sqlmodel import Session
 from starlette.middleware.sessions import SessionMiddleware
 
 from app import proyecto
-from app.datos_iniciales import cargar_datos_iniciales
+from app.datos_iniciales import cargar_datos_iniciales, crear_docente_inicial
 from app.db import crear_tablas, motor
-from app.rutas import actividades, api, juego, ninos, paginas
+from app.rutas import actividades, api, docente, juego, ninos, paginas
 
 CARPETA_APP = Path(__file__).resolve().parent
 
 
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI):
-    """Se ejecuta al iniciar la aplicación: crea las tablas y carga el contenido inicial."""
+    """Al iniciar: crea las tablas, carga el contenido inicial y crea el docente si falta."""
     crear_tablas()
     with Session(motor) as sesion:
         cargar_datos_iniciales(sesion)
+        crear_docente_inicial(sesion)
     yield
 
 
@@ -46,3 +47,4 @@ app.include_router(api.router)
 app.include_router(actividades.router)
 app.include_router(ninos.router)
 app.include_router(juego.router)
+app.include_router(docente.router)

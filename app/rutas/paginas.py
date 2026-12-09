@@ -9,6 +9,7 @@ from fastapi.templating import Jinja2Templates
 
 from app import proyecto
 from app.rutas.dependencias import SesionDep
+from app.servicios import docentes as servicio_docentes
 from app.servicios import juego as servicio_juego
 from app.servicios import mecanica
 from app.servicios import ninos as servicio_ninos
@@ -126,6 +127,32 @@ def salir(request: Request):
     """Cierra la sesión del niño y vuelve a la entrada."""
     request.session.pop("nino_id", None)
     return _a_entrar()
+
+
+@router.get("/docente/ingreso", response_class=HTMLResponse)
+def docente_ingreso(request: Request):
+    """Formulario de usuario y contraseña del docente."""
+    return plantillas.TemplateResponse(request, "docente_ingreso.html", {"aviso": None})
+
+
+@router.post("/docente/ingreso")
+def docente_ingresar(
+    usuario: Annotated[str, Form()],
+    contrasena: Annotated[str, Form()],
+    request: Request,
+    sesion: SesionDep,
+):
+    """Abre la sesión del docente y lo lleva al reporte; si falla, muestra un aviso."""
+    docente = servicio_docentes.autenticar(sesion, usuario, contrasena)
+    if docente is None:
+        return plantillas.TemplateResponse(
+            request,
+            "docente_ingreso.html",
+            {"aviso": "El usuario o la contraseña no son correctos."},
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+    request.session["docente_id"] = docente.id
+    return RedirectResponse("/docente/reporte", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.get("/sw.js")

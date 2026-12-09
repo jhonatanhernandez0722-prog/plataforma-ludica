@@ -39,6 +39,12 @@ class Pregunta(SQLModel, table=True):
     actividad_id: int = Field(foreign_key="actividad.id")
 
 
+class Docente(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    usuario: str = Field(unique=True, index=True)
+    hash_contrasena: str
+
+
 class Intento(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     nino_id: int = Field(foreign_key="nino.id")
