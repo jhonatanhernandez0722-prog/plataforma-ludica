@@ -13,7 +13,7 @@ Versión 1.0.0: el MVP está completo y publicado en https://plataforma-ludica-d
 - reporte de progreso del docente con filtro por alias;
 - README de la versión 1.0.
 
-Pasan 77 pruebas, incluidas las de `tests/aceptacion` del paquete del taller 9 sin modificar, y Ruff no reporta errores. `DOCENTE_CONTRASENA` está definida en la pestaña Environment de Render y en ningún archivo del repositorio.
+Pasan 84 pruebas, incluidas las de `tests/aceptacion` del paquete del taller 9 sin modificar, y Ruff no reporta errores. `DOCENTE_CONTRASENA` está definida en la pestaña Environment de Render y en ningún archivo del repositorio.
 
 ## Decisiones
 
@@ -38,8 +38,9 @@ Pasan 77 pruebas, incluidas las de `tests/aceptacion` del paquete del taller 9 s
 | 2026-12-08 | Crear el docente desde `DOCENTE_CONTRASENA` en el ciclo de vida, aunque haya datos | Render borra el disco y el docente debe existir después de cada despliegue sin escribir la contraseña en el código |
 | 2026-12-08 | Filtrar el reporte por alias en Python con `lower()` | Compara igual las letras con tilde, como en «Búho» |
 | 2026-12-08 | `URL_PUBLICA` apunta a Render y la versión pasa a 1.0.0 | La aplicación publicada del MVP está en Render; la dirección anterior de Vercel era del prototipo |
+| 2026-12-08 | Extra 1: la racha de cada niño en la página del reporte, sin cambiar `GET /api/reporte` | Cumple el tercer criterio de H6 sin romper el contrato de la API |
+| 2026-12-08 | Extra 2: `GET /docente/reporte.csv` con el módulo `csv` y el mismo filtro por alias | El docente se lleva el reporte sin dependencias nuevas y con los mismos datos de la página |
 
 ## Siguiente paso
 
-1. Extra 1: mostrar la racha de cada niño en el reporte del docente, en la rama `extra/reporte-mecanica`, con su prueba en `tests/test_reporte_mecanica.py`. Así se cumple también el tercer criterio de H6.
-2. Extra 2: exportar el reporte a CSV en la rama `extra/reporte-csv`.
+Los dos extras del taller 9 están integrados (pull requests #9 y #10) y pasan 84 pruebas. Lo siguiente es el taller 10. Mientras tanto, conviene evaluar PostgreSQL en Render para que los intentos no se pierdan con cada despliegue.
