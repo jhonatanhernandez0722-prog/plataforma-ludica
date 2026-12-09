@@ -45,6 +45,10 @@
     </table>
   </section>
 
+  <p class="descarga">
+    <a class="boton" href="/docente/reporte.csv{% if alias %}?alias={{ alias|urlencode }}{% endif %}">Descargar CSV</a>
+  </p>
+
   <form method="post" action="/docente/salir">
     <button class="boton" type="submit">Salir</button>
   </form>

@@ -212,3 +212,4 @@ form > .boton { width: 100%; }
 .tabla-reporte td { padding: 8px 10px; border-bottom: 1px solid #e3dcef; }
 .tabla-reporte td img { display: block; }
 .buscador > .boton { width: auto; }
+.descarga { margin: 0 0 12px; }

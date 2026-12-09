@@ -4,6 +4,9 @@ Resume los intentos de cada niño: cuántos hizo, en cuántas actividades distin
 tiempo jugó. La API entrega los segundos; la página los muestra en minutos.
 """
 
+import csv
+import io
+
 from sqlmodel import Session, select
 
 from app.esquemas import FilaReporte
@@ -31,3 +34,17 @@ def reporte_de_progreso(sesion: Session, alias: str | None = None) -> list[FilaR
             )
         )
     return filas
+
+
+COLUMNAS_CSV = ["alias", "intentos", "actividades_completadas", "minutos_de_juego"]
+
+
+def reporte_en_csv(filas: list[FilaReporte]) -> str:
+    """El reporte en CSV, separado por comas, con el tiempo de juego en minutos con un decimal."""
+    salida = io.StringIO()
+    escritor = csv.writer(salida)
+    escritor.writerow(COLUMNAS_CSV)
+    for fila in filas:
+        minutos = f"{fila.tiempo_juego_segundos / 60:.1f}"
+        escritor.writerow([fila.alias, fila.intentos, fila.actividades_completadas, minutos])
+    return salida.getvalue()

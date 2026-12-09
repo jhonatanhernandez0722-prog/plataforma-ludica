@@ -281,3 +281,38 @@ python -m pytest -v pasa todas las pruebas y ruff check . no reporta errores. Si
 ```
 
 **Resultado:** un intento. El agente escribió primero tests/test_reporte_mecanica.py con sus propias fixtures en memoria; dos pruebas fallaron y la que comprueba que la API no cambia pasó. Después agregó resumen_para_docente en app/servicios/mecanica.py y la columna Racha diaria. Pasaron las 80 pruebas y Ruff no reportó errores. Con esto también se cumple el tercer criterio de H6.
+
+## Extra 2. Exportar el reporte a CSV
+
+**Objetivo:** agregar GET /docente/reporte.csv, que descarga el reporte con el módulo csv, y el enlace Descargar CSV en /docente/reporte.
+
+**Herramienta y modelo:** Claude Code en Visual Studio Code con el modelo Claude Opus 5.5 (en lugar de Copilot).
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador backend con experiencia en FastAPI.
+
+## Objetivo
+Agregar la ruta GET /docente/reporte.csv, que descarga el reporte de progreso en formato CSV, y un enlace Descargar CSV en la página /docente/reporte.
+
+## Contexto
+Lee AGENTS.md, app/servicios/reporte.py, app/rutas/paginas.py, app/templates/reporte.html y tests/aceptacion/conftest.py.
+
+## Restricciones
+- El archivo tiene las columnas alias, intentos, actividades_completadas y minutos_de_juego, separadas por coma, con una fila por niño, y se genera con el módulo csv de la biblioteca estándar.
+- La respuesta usa media_type="text/csv" y la cabecera Content-Disposition con el nombre reporte.csv.
+- Sin docente en la sesión, la ruta redirige con 303 a /docente/ingreso, igual que la página del reporte.
+- El parámetro alias funciona igual que en la página.
+- Escribe primero la prueba en tests/test_reporte_csv.py. La prueba define sus propias fixtures con una base de datos en memoria, con el mismo método de tests/aceptacion/conftest.py, sin mover ni modificar ese archivo.
+- No modifiques las pruebas existentes ni agregues dependencias.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** un intento. El agente escribió primero tests/test_reporte_csv.py con sus propias fixtures en memoria, y las 4 pruebas fallaron. Después agregó reporte_en_csv en app/servicios/reporte.py y la ruta con media_type text/csv. Ruff marcó E501 en una línea de 103 caracteres de app/rutas/paginas.py, el mismo error del taller 8, y se partió en dos instrucciones. Pasaron las 84 pruebas y Ruff no reportó errores.

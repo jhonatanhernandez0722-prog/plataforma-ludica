@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Request, status
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from app import proyecto
@@ -156,11 +156,31 @@ def docente_ingresar(
     return RedirectResponse("/docente/reporte", status_code=status.HTTP_303_SEE_OTHER)
 
 
+def _hay_docente(request: Request, sesion) -> bool:
+    """Indica si la sesión tiene un docente que existe en la base de datos."""
+    docente_id = request.session.get("docente_id")
+    if docente_id is None:
+        return False
+    return servicio_docentes.obtener_docente(sesion, docente_id) is not None
+
+
+@router.get("/docente/reporte.csv")
+def docente_reporte_csv(request: Request, sesion: SesionDep, alias: str | None = None):
+    """Descarga el reporte en CSV, con el mismo filtro por alias de la página."""
+    if not _hay_docente(request, sesion):
+        return RedirectResponse("/docente/ingreso", status_code=status.HTTP_303_SEE_OTHER)
+    contenido = servicio_reporte.reporte_en_csv(servicio_reporte.reporte_de_progreso(sesion, alias))
+    return Response(
+        content=contenido,
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="reporte.csv"'},
+    )
+
+
 @router.get("/docente/reporte", response_class=HTMLResponse)
 def docente_reporte(request: Request, sesion: SesionDep, alias: str | None = None):
     """Tabla del progreso de cada niño, con buscador por alias. Sin docente, va al ingreso."""
-    docente_id = request.session.get("docente_id")
-    if docente_id is None or servicio_docentes.obtener_docente(sesion, docente_id) is None:
+    if not _hay_docente(request, sesion):
         return RedirectResponse("/docente/ingreso", status_code=status.HTTP_303_SEE_OTHER)
     filas = servicio_reporte.reporte_de_progreso(sesion, alias)
     rachas = {fila.nino_id: mecanica.resumen_para_docente(sesion, fila.nino_id) for fila in filas}
