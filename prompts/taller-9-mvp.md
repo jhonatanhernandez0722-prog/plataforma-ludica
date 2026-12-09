@@ -248,3 +248,36 @@ README.md tiene las ocho secciones, no contiene contraseñas ni claves reales, y
 ```
 
 **Resultado:** un intento. El agente mostró primero el índice de las ocho secciones y después escribió solo README.md. Se revisó que no tuviera contraseñas ni claves: los valores aparecen entre corchetes. Aparte del prompt, se cambiaron a mano VERSION a 1.0.0 y URL_PUBLICA a la dirección de Render en app/proyecto.py, y se actualizaron STATE.md y las lecciones de AGENTS.md.
+
+## Extra 1. La mecánica en el reporte del docente
+
+**Objetivo:** agregar a /docente/reporte una columna con la racha de cada niño, tomada de progreso(sesion, nino_id), sin cambiar GET /api/reporte.
+
+**Herramienta y modelo:** Claude Code en Visual Studio Code con el modelo Claude Opus 5.5 (en lugar de Copilot).
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador web con experiencia en FastAPI, SQLModel y Jinja2.
+
+## Objetivo
+Agregar a la página /docente/reporte una columna con el estado de la mecánica de cada niño, tomado de progreso(sesion, nino_id) de app/servicios/mecanica.py.
+
+## Contexto
+Lee AGENTS.md, specs/respuestas-cliente.md, specs/contrato-mecanica.md, app/servicios/mecanica.py, app/servicios/reporte.py, app/rutas/paginas.py y app/templates/reporte.html.
+
+## Restricciones
+- GET /api/reporte no cambia: la columna se agrega solo en la página.
+- La columna muestra un resumen legible para el docente, no el JSON de progreso.
+- Escribe primero la prueba en tests/test_reporte_mecanica.py: con un niño que tiene un intento, la página del reporte muestra el valor de su mecánica. La prueba define sus propias fixtures con una base de datos en memoria, con el mismo método de tests/aceptacion/conftest.py, sin mover ni modificar ese archivo.
+- No modifiques las pruebas existentes ni agregues dependencias.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** un intento. El agente escribió primero tests/test_reporte_mecanica.py con sus propias fixtures en memoria; dos pruebas fallaron y la que comprueba que la API no cambia pasó. Después agregó resumen_para_docente en app/servicios/mecanica.py y la columna Racha diaria. Pasaron las 80 pruebas y Ruff no reportó errores. Con esto también se cumple el tercer criterio de H6.

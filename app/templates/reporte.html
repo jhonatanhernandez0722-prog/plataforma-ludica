@@ -25,6 +25,7 @@
           <th scope="col">Intentos</th>
           <th scope="col">Actividades completadas</th>
           <th scope="col">Tiempo de juego</th>
+          <th scope="col">Racha diaria</th>
         </tr>
       </thead>
       <tbody>
@@ -35,9 +36,10 @@
           <td>{{ fila.intentos }}</td>
           <td>{{ fila.actividades_completadas }}</td>
           <td>{{ "%.1f"|format(fila.tiempo_juego_segundos / 60) }} min</td>
+          <td>{{ rachas[fila.nino_id] }}</td>
         </tr>
         {% else %}
-        <tr><td colspan="5">No hay niños con ese alias.</td></tr>
+        <tr><td colspan="6">No hay niños con ese alias.</td></tr>
         {% endfor %}
       </tbody>
     </table>
