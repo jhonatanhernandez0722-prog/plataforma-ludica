@@ -59,3 +59,12 @@ def al_registrar_intento(sesion: Session, nino_id: int) -> None:
 def progreso(sesion: Session, nino_id: int) -> dict:
     """Estado de la racha con la fecha de hoy en Colombia."""
     return estado_racha(sesion, nino_id, hoy_colombia())
+
+
+def resumen_para_docente(sesion: Session, nino_id: int) -> str:
+    """Texto legible del estado de la racha, para la columna del reporte del docente."""
+    estado = progreso(sesion, nino_id)
+    return (
+        f"Racha {estado['racha_actual']}, más larga {estado['racha_mas_larga']}, "
+        f"{estado['puntos']} puntos"
+    )

@@ -163,8 +163,9 @@ def docente_reporte(request: Request, sesion: SesionDep, alias: str | None = Non
     if docente_id is None or servicio_docentes.obtener_docente(sesion, docente_id) is None:
         return RedirectResponse("/docente/ingreso", status_code=status.HTTP_303_SEE_OTHER)
     filas = servicio_reporte.reporte_de_progreso(sesion, alias)
+    rachas = {fila.nino_id: mecanica.resumen_para_docente(sesion, fila.nino_id) for fila in filas}
     return plantillas.TemplateResponse(
-        request, "reporte.html", {"filas": filas, "alias": alias or ""}
+        request, "reporte.html", {"filas": filas, "rachas": rachas, "alias": alias or ""}
     )
 
 
